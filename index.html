@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今夕茶语 · 一周年纪念明信片</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600;700&family=Ma+Shan+Zheng&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1e1a14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 20px;
+    gap: 70px;
+    font-family: 'Noto Serif SC', 'SimSun', 'STSong', serif;
+  }
+
+  /* ==================== 明信片通用 ==================== */
+  .postcard {
+    width: 960px;
+    height: 640px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 72px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04);
+    border-radius: 3px;
+  }
+
+  .label {
+    color: #8a7a60;
+    font-size: 15px;
+    letter-spacing: 6px;
+    font-weight: 300;
+    text-align: center;
+  }
+
+  /* ==================== 正面 ==================== */
+  .front {
+    background: linear-gradient(170deg, #f8f1e4 0%, #ede0c8 30%, #e4d3b0 60%, #dac698 100%);
+    display: flex;
+  }
+
+  /* 左半：文字主内容 */
+  .front-left {
+    flex: 1;
+    padding: 80px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 右半：视觉留白 + 年份大字 */
+  .front-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg,
+      rgba(180,140,80,0.06) 0%, transparent 40%, transparent 60%, rgba(180,140,80,0.06) 100%);
+  }
+
+  .front-right::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 15%; bottom: 15%;
+    width: 1px;
+    background: linear-gradient(to bottom,
+      transparent, rgba(160,120,60,0.2), rgba(160,120,60,0.2), transparent);
+  }
+
+  /* 年份大字背景 */
+  .year-large {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 160px;
+    font-weight: 700;
+    color: rgba(160,120,60,0.06);
+    position: absolute;
+    right: 30px;
+    bottom: 50px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* 编号 + 标签 */
+  .tag-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .tag-issue {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #8b6914;
+    padding: 4px 14px;
+    border: 1px solid rgba(139,105,20,0.3);
+    border-radius: 1px;
+  }
+  .tag-charity {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #a08050;
+  }
+
+  /* 主标题 */
+  .main-title {
+    font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', cursive;
+    font-size: 68px;
+    color: #4a3020;
+    letter-spacing: 14px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .main-title .small {
+    font-size: 22px;
+    letter-spacing: 8px;
+    color: #8b6f47;
+    display: block;
+    line-height: 2.2;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 300;
+  }
+
+  /* 分隔装饰 */
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0;
+  }
+  .ornament-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(160,120,60,0.3));
+  }
+  .ornament-dot {
+    width: 5px; height: 5px;
+    background: #b8935a;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* 主题句 */
+  .theme-line {
+    font-size: 20px;
+    color: #5a3e28;
+    letter-spacing: 6px;
+    line-height: 1.8;
+    font-weight: 400;
+  }
+
+  /* 理念引用 */
+  .quote-block {
+    margin-top: 36px;
+    padding-left: 18px;
+    border-left: 2px solid rgba(160,120,60,0.3);
+  }
+  .quote-text {
+    font-size: 14px;
+    color: #8b6f47;
+    letter-spacing: 3px;
+    line-height: 2;
+    font-weight: 300;
+    font-style: italic;
+  }
+  .quote-author {
+    font-size: 12px;
+    color: #b09060;
+    letter-spacing: 2px;
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  /* 右半 — 茶碗剪影 */
+  .teacup-svg {
+    width: 140px;
+    height: 140px;
+    opacity: 0.2;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 水彩纹理层 */
+  .front-wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+  .front-wash .circle {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .front-wash .c1 {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(180,140,80,0.1) 0%, transparent 70%);
+    top: -80px; right: -60px;
+  }
+  .front-wash .c2 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(160,120,60,0.07) 0%, transparent 70%);
+    bottom: -40px; left: -40px;
+  }
+
+  /* 右上印章 */
+  .chop-front {
+    position: absolute;
+    top: 50px; right: 55px;
+    z-index: 3;
+  }
+
+  /* ==================== 背面 ==================== */
+  .back {
+    background: #faf6ee;
+    display: flex;
+    position: relative;
+  }
+
+  /* 纹理 */
+  .back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(180,140,80,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 15%, rgba(160,120,60,0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* 左栏：活动介绍 */
+  .back-left {
+    flex: 1;
+    padding: 50px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bl-header {
+    margin-bottom: 24px;
+  }
+  .bl-title {
+    font-family: 'Ma Shan Zheng', 'KaiTi', cursive;
+    font-size: 36px;
+    color: #4a3020;
+    letter-spacing: 6px;
+  }
+  .bl-subtitle {
+    font-size: 12px;
+    color: #a08060;
+    letter-spacing: 4px;
+    margin-top: 4px;
+  }
+
+  .bl-intro {
+    font-size: 13px;
+    color: #6b5030;
+    letter-spacing: 2px;
+    line-height: 2.2;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+
+  /* 活动信息卡片 */
+  .info-card {
+    background: rgba(180,140,80,0.05);
+    border: 1px solid rgba(160,120,60,0.12);
+    padding: 20px 24px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 20px;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  .info-label {
+    color: #a08060;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .info-value {
+    color: #5a3e28;
+    font-weight: 300;
+  }
+
+  .bl-footer {
+    font-size: 11px;
+    color: #b09060;
+    letter-spacing: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bl-footer::before {
+    content: '';
+    width: 16px; height: 1px;
+    background: #b09060;
+  }
+
+  /* 分割竖线 */
+  .back-divider {
+    position: absolute;
+    left: 50%;
+    top: 55px;
+    bottom: 55px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent, rgba(160,120,60,0.12), rgba(160,120,60,0.12), transparent
+    );
+    z-index: 1;
+  }
+
+  /* 右栏：邀请语 + 寄送信息 */
+  .back-right {
+    flex: 1;
+    padding: 50px 45px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+
+  .invite-header {
+    font-size: 18px;
+    color: #4a3020;
+    letter-spacing: 5px;
+    margin-bottom: 28px;
+    font-weight: 400;
+  }
+
+  .invite-text {
+    font-size: 14px;
+    color: #6b5030;
+    letter-spacing: 3px;
+    line-height: 2.4;
+    font-weight: 300;
+    margin-bottom: 32px;
+    flex: 1;
+  }
+
+  /* 寄送区 */
+  .postal-area {
+    border-top: 1px solid rgba(160,120,60,0.15);
+    padding-top: 20px;
+  }
+
+  .stamp-box {
+    width: 60px; height: 70px;
+    border: 1.5px dashed #c4a878;
+    border-radius: 1px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #c4a878;
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.4;
+    float: right;
+    margin-left: 16px;
+  }
+
+  .zip-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 16px;
+  }
+  .zip-box {
+    width: 28px; height: 30px;
+    border: 1px solid rgba(160,120,60,0.18);
+    border-radius: 1px;
+  }
+
+  .addr-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .addr-line {
+    height: 1px;
+    background: rgba(160,120,60,0.12);
+  }
+
+  /* 简笔茶叶 */
+  .tea-leaf-back {
+    position: absolute;
+    bottom: 40px; right: 50px;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ==================== 打印 ==================== */
+  @media print {
+    body { background: white; padding: 0; gap: 0; }
+    .postcard {
+      box-shadow: none; border-radius: 0;
+      page-break-after: always;
+    }
+    .label { display: none; }
+  }
+
+  /* 按钮 */
+  .btn-row {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn {
+    padding: 10px 28px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    color: #c4a878;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: 0.25s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.08); border-color: #c4a878; }
+
+  /* 印章组件 */
+  .chop {
+    width: 52px; height: 52px;
+    border: 2px solid rgba(180,60,40,0.5);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: rgba(180,60,40,0.55);
+    letter-spacing: 2px;
+    transform: rotate(7deg);
+    line-height: 1.3;
+    text-align: center;
+    font-family: 'Ma Shan Zheng', 'KaiTi', cursive;
+  }
+</style>
+</head>
+<body>
+
+<div class="label">▼ 正 面 ▼</div>
+
+<!-- ==================== 正面 ==================== -->
+<div class="postcard front">
+  <div class="front-wash">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+  </div>
+
+  <div class="front-left">
+    <div class="tag-row">
+      <span class="tag-issue">一周年纪念</span>
+      <span class="tag-charity">公益沙龙</span>
+    </div>
+
+    <div class="main-title">
+      <span class="small">今 夕 茶 语</span>
+      周年特辑
+    </div>
+
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-dot"></div>
+      <div class="ornament-line" style="background:linear-gradient(270deg,transparent,rgba(160,120,60,0.3));"></div>
+    </div>
+
+    <div class="theme-line">
+      与自己相遇<br>
+      与生命和解
+    </div>
+
+    <div class="quote-block">
+      <div class="quote-text">
+        「谈论死亡，不是为了结束什么，<br>
+        &nbsp;&nbsp;而是为了开始一种更真实的活法。」
+      </div>
+      <div class="quote-author">—— 今夕茶语</div>
+    </div>
+  </div>
+
+  <div class="front-right">
+    <div class="year-large">2026</div>
+
+    <!-- 茶碗 SVG -->
+    <svg class="teacup-svg" viewBox="0 0 120 120">
+      <!-- 杯身 -->
+      <path d="M20 40 Q20 85 60 85 Q100 85 100 40 Z" fill="#5a3e28" opacity="0.6"/>
+      <!-- 茶水 -->
+      <ellipse cx="60" cy="48" rx="36" ry="8" fill="#8b6914" opacity="0.3"/>
+      <!-- 热气 -->
+      <path d="M50 32 Q48 20 52 10" stroke="#5a3e28" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <path d="M60 28 Q58 14 62 4" stroke="#5a3e28" stroke-width="1.5" fill="none" opacity="0.35"/>
+      <path d="M70 32 Q68 22 72 12" stroke="#5a3e28" stroke-width="1.5" fill="none" opacity="0.3"/>
+      <!-- 杯底 -->
+      <path d="M35 84 Q60 92 85 84" stroke="#5a3e28" stroke-width="1.5" fill="none" opacity="0.3"/>
+    </svg>
+  </div>
+
+  <div class="chop-front">
+    <div class="chop">今夕<br>茶语</div>
+  </div>
+</div>
+
+<div class="label">▼ 背 面 ▼</div>
+
+<!-- ==================== 背面 ==================== -->
+<div class="postcard back">
+  <div class="back-left">
+    <div>
+      <div class="bl-header">
+        <div class="bl-title">今夕茶语</div>
+        <div class="bl-subtitle">一周年公益纪念沙龙</div>
+      </div>
+
+      <div class="bl-intro">
+        一年，十二场对话。<br>
+        我们谈论死亡，是为了更真实地活着。<br>
+        感谢每一位曾坐在茶桌前的你，<br>
+        让这场关于生命的对话，从未中断。
+      </div>
+
+      <div class="info-card">
+        <div class="info-label">日　期</div><div class="info-value">2026年　月　日（周）</div>
+        <div class="info-label">时　间</div><div class="info-value">:  —  :</div>
+        <div class="info-label">地　点</div><div class="info-value"></div>
+        <div class="info-label">报　名</div><div class="info-value">青青守望 公众号</div>
+      </div>
+    </div>
+
+    <div class="bl-footer">青青守望 · 今夕茶语项目组</div>
+  </div>
+
+  <div class="back-divider"></div>
+
+  <div class="back-right">
+    <div class="invite-header">诚 挚 邀 请</div>
+
+    <div class="invite-text">
+      在茶香中，<br>
+      聊聊这一年我们与自己的对话。<br><br>
+      一杯茶的时间，<br>
+      一次生命的照见。
+    </div>
+
+    <div class="postal-area">
+      <div class="stamp-box">贴邮<br>票处</div>
+      <div class="zip-row">
+        <div class="zip-box"></div><div class="zip-box"></div><div class="zip-box"></div>
+        <div class="zip-box"></div><div class="zip-box"></div><div class="zip-box"></div>
+      </div>
+      <div class="addr-lines">
+        <div class="addr-line"></div>
+        <div class="addr-line"></div>
+        <div class="addr-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 装饰茶叶 -->
+  <svg class="tea-leaf-back" viewBox="0 0 100 80" width="100" height="80">
+    <ellipse cx="50" cy="40" rx="45" ry="18" fill="#5a3e28" transform="rotate(-15 50 40)"/>
+  </svg>
+</div>
+
+<div class="btn-row">
+  <button class="btn" onclick="window.print()">🖨 打印 / 另存 PDF</button>
+</div>
+
+</body>
+</html>
